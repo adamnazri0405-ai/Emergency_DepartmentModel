@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Emergency Department Simulation</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f4f7fb;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1f3c88;
+    }
+
+    h2 {
+      color: #1f3c88;
+      margin-top: 30px;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    .card {
+      background-color: white;
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 9px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #1f3c88;
+      color: white;
+    }
+
+    input {
+      width: 70px;
+      padding: 5px;
+      text-align: center;
+    }
+
+    button {
+      background-color: #1f3c88;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-right: 10px;
+    }
+
+    button:hover {
+      background-color: #14285c;
+    }
+
+    .warning {
+      color: #b00020;
+      font-weight: bold;
+    }
+
+    .safe {
+      color: #0b7a28;
+      font-weight: bold;
+    }
+
+    .bar-container {
+      margin-bottom: 12px;
+    }
+
+    .bar-label {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .bar {
+      background-color: #1f3c88;
+      color: white;
+      padding: 6px;
+      border-radius: 5px;
+      min-width: 40px;
+    }
+
+
+.hero {
+  background: linear-gradient(135deg, #163b88, #2563eb);
+  color: white;
+  padding: 35px;
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+  align-items: center;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.18);
+}
+
+.hero h1 {
+  color: white;
+  text-align: left;
+  margin: 15px 0;
+  font-size: 36px;
+}
+
+.hero p {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 950px;
+}
+
+.badge {
+  display: inline-block;
+  background-color: rgba(255,255,255,0.18);
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.small-text {
+  font-size: 15px !important;
+  opacity: 0.9;
+}
+
+.hero-box {
+  background-color: rgba(255,255,255,0.15);
+  padding: 20px;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+.hero-box h3 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.hero-box ul {
+  padding-left: 20px;
+  line-height: 1.9;
+}
+
+.card {
+  border-left: 6px solid #1f3c88;
+}
+
+h2 {
+  border-bottom: 2px solid #e0e7ff;
+  padding-bottom: 8px;
+}
+
+th {
+  background: linear-gradient(135deg, #1f3c88, #294fa3);
+}
+
+button {
+  background: linear-gradient(135deg, #1f3c88, #2563eb);
+  box-shadow: 0 4px 12px rgba(31,60,136,0.25);
+}
+
+input {
+  border-radius: 6px;
+  border: 1px solid #999;
+}
+
+input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 6px rgba(37,99,235,0.4);
+}
+
+
+  </style>
+</head>
+
+<body>
+
+<div class="hero">
+  <div>
+    <div class="badge">Emergency Department Decision Support</div>
+
+    <h1>Welcome to the ED Patient Priority System</h1>
+
+    <p>
+      This interactive system helps demonstrate how patients are assessed, prioritised,
+      and assigned to the most suitable treatment unit based on severity, waiting time,
+      and department congestion.
+    </p>
+
+    <p class="small-text">
+      Patients are evaluated through severity scoring and ESI classification before being
+      assigned to ICU, ER, or Fast Track using a simulation-based decision model.
+    </p>
+  </div>
+
+  <div class="hero-box">
+    <h3>System Modules</h3>
+    <ul>
+      <li>Severity Assessment</li>
+      <li>ESI Classification</li>
+      <li>Queue Monitoring</li>
+      <li>Patient Assignment</li>
+      <li>Deterioration Update</li>
+    </ul>
+  </div>
+</div>
+<div class="card">
+  <h2>1. Patient Data</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Condition</th>
+        <th>Initial Severity Score, S</th>
+      </tr>
+    </thead>
+    <tbody id="patientTable"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>2. Initial System State</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Unit</th>
+        <th>Capacity</th>
+        <th>Initial Queue</th>
+        <th>Initial Waiting Time</th>
+        <th>Target Severity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>ICU</td>
+        <td><input type="number" id="capICU" value="2"></td>
+        <td><input type="number" id="queueICU" value="1"></td>
+        <td><input type="number" id="waitICU" value="10"></td>
+        <td><input type="number" id="targetICU" value="9"></td>
+      </tr>
+      <tr>
+        <td>ER</td>
+        <td><input type="number" id="capER" value="3"></td>
+        <td><input type="number" id="queueER" value="2"></td>
+        <td><input type="number" id="waitER" value="15"></td>
+        <td><input type="number" id="targetER" value="5"></td>
+      </tr>
+      <tr>
+        <td>Fast Track</td>
+        <td><input type="number" id="capFT" value="4"></td>
+        <td><input type="number" id="queueFT" value="1"></td>
+        <td><input type="number" id="waitFT" value="5"></td>
+        <td><input type="number" id="targetFT" value="2"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <button onclick="runSimulation()">Run Simulation</button>
+  <button onclick="resetData()">Reset Default</button>
+</div>
+
+<div class="card">
+  <h2>3. Utility, SoftMax Probability and Assignment</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>S</th>
+        <th>U(ICU)</th>
+        <th>U(ER)</th>
+        <th>U(Fast Track)</th>
+        <th>P(ICU)</th>
+        <th>P(ER)</th>
+        <th>P(Fast Track)</th>
+        <th>Assigned Unit</th>
+      </tr>
+    </thead>
+    <tbody id="assignmentTable"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>4. Queue System and Updated Waiting Time</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Unit</th>
+        <th>Capacity</th>
+        <th>Initial Queue</th>
+        <th>New Patients Assigned</th>
+        <th>Total Load</th>
+        <th>Updated Waiting Time</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="queueTable"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>5. Severity and ESI Update</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Assigned Unit</th>
+        <th>Old Severity</th>
+        <th>Waiting Time</th>
+        <th>New Severity</th>
+        <th>Old ESI</th>
+        <th>New ESI</th>
+        <th>Deterioration Status</th>
+      </tr>
+    </thead>
+    <tbody id="severityTable"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>6. Patient Assignment Bar Chart</h2>
+  <div id="chart"></div>
+</div>
+
+<script>
+var defaultPatients = [
+  ["P1", "Chest pain and breathing difficulty", 8.5],
+  ["P2", "High fever and dehydration", 5.5],
+  ["P3", "Minor cut on hand", 3.0],
+  ["P4", "Head injury with dizziness", 7.5],
+  ["P5", "Mild cough", 1.5]
+];
+
+var patients = JSON.parse(JSON.stringify(defaultPatients));
+
+function createPatientTable() {
+  var table = document.getElementById("patientTable");
+  table.innerHTML = "";
+
+  for (var i = 0; i < patients.length; i++) {
+    table.innerHTML +=
+      "<tr>" +
+      "<td>" + patients[i][0] + "</td>" +
+      "<td>" + patients[i][1] + "</td>" +
+      "<td><input type='number' step='0.1' min='0' max='10' id='severity" + i + "' value='" + patients[i][2] + "'></td>" +
+      "</tr>";
+  }
+}
+
+function getESI(severity) {
+  if (severity >= 8) {
+    return "ESI 1-2";
+  } else if (severity >= 6) {
+    return "ESI 2-3";
+  } else if (severity >= 4) {
+    return "ESI 3";
+  } else if (severity >= 2) {
+    return "ESI 4";
+  } else {
+    return "ESI 5";
+  }
+}
+
+function softmax(values) {
+  var expValues = [];
+  var total = 0;
+
+  for (var i = 0; i < values.length; i++) {
+    var expValue = Math.exp(values[i]);
+    expValues.push(expValue);
+    total += expValue;
+  }
+
+  var probabilities = [];
+
+  for (var j = 0; j < expValues.length; j++) {
+    probabilities.push(expValues[j] / total);
+  }
+
+  return probabilities;
+}
+
+function runSimulation() {
+  var units = ["ICU", "ER", "Fast Track"];
+
+  var capacity = [
+    Number(document.getElementById("capICU").value),
+    Number(document.getElementById("capER").value),
+    Number(document.getElementById("capFT").value)
+  ];
+
+  var initialQueue = [
+    Number(document.getElementById("queueICU").value),
+    Number(document.getElementById("queueER").value),
+    Number(document.getElementById("queueFT").value)
+  ];
+
+  var waitingTime = [
+    Number(document.getElementById("waitICU").value),
+    Number(document.getElementById("waitER").value),
+    Number(document.getElementById("waitFT").value)
+  ];
+
+  var targetSeverity = [
+    Number(document.getElementById("targetICU").value),
+    Number(document.getElementById("targetER").value),
+    Number(document.getElementById("targetFT").value)
+  ];
+
+  var assignmentTable = document.getElementById("assignmentTable");
+  var queueTable = document.getElementById("queueTable");
+  var severityTable = document.getElementById("severityTable");
+  var chart = document.getElementById("chart");
+
+  assignmentTable.innerHTML = "";
+  queueTable.innerHTML = "";
+  severityTable.innerHTML = "";
+  chart.innerHTML = "";
+
+  var assignedCount = [0, 0, 0];
+  var patientResults = [];
+
+  for (var i = 0; i < patients.length; i++) {
+    var severity = Number(document.getElementById("severity" + i).value);
+
+    var utilities = [];
+
+    for (var j = 0; j < units.length; j++) {
+      var match = 10 - Math.abs(severity - targetSeverity[j]);
+      var utility = 0.8 * match - 0.2 * waitingTime[j];
+      utilities.push(utility);
+    }
+
+    var probabilities = softmax(utilities);
+
+    var bestIndex = 0;
+    var highestProbability = probabilities[0];
+
+    for (var k = 1; k < probabilities.length; k++) {
+      if (probabilities[k] > highestProbability) {
+        highestProbability = probabilities[k];
+        bestIndex = k;
+      }
+    }
+
+    assignedCount[bestIndex]++;
+
+    patientResults.push({
+      patient: patients[i][0],
+      severity: severity,
+      utilities: utilities,
+      probabilities: probabilities,
+      assignedIndex: bestIndex,
+      oldESI: getESI(severity)
+    });
+
+    assignmentTable.innerHTML +=
+      "<tr>" +
+      "<td>" + patients[i][0] + "</td>" +
+      "<td>" + severity.toFixed(2) + "</td>" +
+      "<td>" + utilities[0].toFixed(2) + "</td>" +
+      "<td>" + utilities[1].toFixed(2) + "</td>" +
+      "<td>" + utilities[2].toFixed(2) + "</td>" +
+      "<td>" + (probabilities[0] * 100).toFixed(2) + "%</td>" +
+      "<td>" + (probabilities[1] * 100).toFixed(2) + "%</td>" +
+      "<td>" + (probabilities[2] * 100).toFixed(2) + "%</td>" +
+      "<td><strong>" + units[bestIndex] + "</strong></td>" +
+      "</tr>";
+  }
+
+  var updatedWaiting = [];
+
+  for (var u = 0; u < units.length; u++) {
+    var totalLoad = initialQueue[u] + assignedCount[u];
+    var extraPatients = Math.max(0, totalLoad - capacity[u]);
+    var newWaitingTime = waitingTime[u] + extraPatients * 10;
+
+    updatedWaiting.push(newWaitingTime);
+
+    var status = "";
+    if (totalLoad > capacity[u]) {
+      status = "<span class='warning'>Congested</span>";
+    } else {
+      status = "<span class='safe'>Stable</span>";
+    }
+
+    queueTable.innerHTML +=
+      "<tr>" +
+      "<td>" + units[u] + "</td>" +
+      "<td>" + capacity[u] + "</td>" +
+      "<td>" + initialQueue[u] + "</td>" +
+      "<td>" + assignedCount[u] + "</td>" +
+      "<td>" + totalLoad + "</td>" +
+      "<td>" + newWaitingTime + " minutes</td>" +
+      "<td>" + status + "</td>" +
+      "</tr>";
+  }
+
+  for (var r = 0; r < patientResults.length; r++) {
+    var result = patientResults[r];
+    var assignedUnitIndex = result.assignedIndex;
+    var assignedWaiting = updatedWaiting[assignedUnitIndex];
+
+    var newSeverity = result.severity + 0.05 * assignedWaiting;
+
+    if (newSeverity > 10) {
+      newSeverity = 10;
+    }
+
+    var newESI = getESI(newSeverity);
+
+    var deteriorationStatus = "";
+
+    if (newSeverity > result.severity) {
+      deteriorationStatus = "<span class='warning'>Deteriorated</span>";
+    } else {
+      deteriorationStatus = "<span class='safe'>No Change</span>";
+    }
+
+    severityTable.innerHTML +=
+      "<tr>" +
+      "<td>" + result.patient + "</td>" +
+      "<td>" + units[assignedUnitIndex] + "</td>" +
+      "<td>" + result.severity.toFixed(2) + "</td>" +
+      "<td>" + assignedWaiting + " minutes</td>" +
+      "<td>" + newSeverity.toFixed(2) + "</td>" +
+      "<td>" + result.oldESI + "</td>" +
+      "<td>" + newESI + "</td>" +
+      "<td>" + deteriorationStatus + "</td>" +
+      "</tr>";
+  }
+
+  for (var c = 0; c < units.length; c++) {
+    var width = assignedCount[c] * 100;
+
+    chart.innerHTML +=
+      "<div class='bar-container'>" +
+      "<div class='bar-label'>" + units[c] + ": " + assignedCount[c] + " patient(s)</div>" +
+      "<div class='bar' style='width:" + width + "px'>" +
+      assignedCount[c] +
+      "</div>" +
+      "</div>";
+  }
+}
+
+function resetData() {
+  patients = JSON.parse(JSON.stringify(defaultPatients));
+  createPatientTable();
+
+  document.getElementById("capICU").value = 2;
+  document.getElementById("queueICU").value = 1;
+  document.getElementById("waitICU").value = 10;
+  document.getElementById("targetICU").value = 9;
+
+  document.getElementById("capER").value = 3;
+  document.getElementById("queueER").value = 2;
+  document.getElementById("waitER").value = 15;
+  document.getElementById("targetER").value = 5;
+
+  document.getElementById("capFT").value = 4;
+  document.getElementById("queueFT").value = 1;
+  document.getElementById("waitFT").value = 5;
+  document.getElementById("targetFT").value = 2;
+
+  document.getElementById("assignmentTable").innerHTML = "";
+  document.getElementById("queueTable").innerHTML = "";
+  document.getElementById("severityTable").innerHTML = "";
+  document.getElementById("chart").innerHTML = "";
+}
+
+createPatientTable();
+runSimulation();
+</script>
+
+</body>
+</html>
